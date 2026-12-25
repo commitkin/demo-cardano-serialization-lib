@@ -1,0 +1,46 @@
+Commitkin GitHub App check (2043789) — failure, new downstream regression
+https://github.com/commitkin/demo-serde-json/pull/1/checks?check_run_id=160218802134
+Run 01a2ae52-3250-748b-8c13-9024c1a7f6bb
+Execution 01a2ae52-3254-71d0-9fec-ad8bee574579
+GitHub Actions run 51824488278, downstream job 160218809072
+Commitkin runner 0.1.0 · 88 seconds
+serde_json → Cardano Serialization Lib
+Demo PR https://github.com/commitkin/demo-serde-json/pull/1
+Producer base 3eb2efbae9c9c1eaf0e2b4c4f00cff0cce01cd1d
+Producer head 66a9b93ac6c19f43d172cecd6f61e647b10077d7
+Tested merge 7a3579aaec91129cbf88a7b99da8e80ada785ad5
+Consumer commitkin/demo-cardano-serialization-lib at 33f6bb0c630a0f8de3ff6f5ed6390b6b89c11530
+Command in rust/  cargo test --lib plutus_datum_from_json_basic
+Default features including arbitrary-precision-json
+rust/Cargo.lock  serde_json 1.0.149 from crates.io
+Docker linux/amd64  rust:1.100.1-bookworm
+
+Selected Actions log lines. One attempt per side, no retry.
+Timestamps, environment setup, downloads and unrelated warnings omitted.
+The consumer job successfully returned the following results to Commitkin.
+
+Base
+Packaging serde_json v1.0.154 (/work)
+Packaged 85 files, 721.5KiB (148.9KiB compressed)
+Adding serde_json v1.0.154 (/tmp/commitkin-crate)
+Removing serde_json v1.0.149
+COMMITKIN_PACKAGE {"artifact": "70c30043559f4eeea6c513c4e9e6de4092fb0b0ad9121957f10c99c0e9bddbf1", "installed": "70c30043559f4eeea6c513c4e9e6de4092fb0b0ad9121957f10c99c0e9bddbf1", "dependencies": "97e795ffa8a38198270c5ce5c3c0e515fb5b67a73bb8333b3b17a6c5653191ef", "selected_version": "1.0.154"}
+COMMITKIN_TEST_START
+COMMITKIN_RESULTS {"passed": 1, "failures": []}
+
+Candidate
+Packaging serde_json v1.0.154 (/work)
+Packaged 85 files, 722.6KiB (149.3KiB compressed)
+Adding serde_json v1.0.154 (/tmp/commitkin-crate)
+Removing serde_json v1.0.149
+COMMITKIN_PACKAGE {"artifact": "3cbb7e30803f2bd9da4f82c6530165a0fcd4890af330c6f9c44730c0a5de1b75", "installed": "3cbb7e30803f2bd9da4f82c6530165a0fcd4890af330c6f9c44730c0a5de1b75", "dependencies": "97e795ffa8a38198270c5ce5c3c0e515fb5b67a73bb8333b3b17a6c5653191ef", "selected_version": "1.0.154"}
+COMMITKIN_TEST_START
+error[E0599]: no associated function or constant named `from_string_unchecked` found for struct `serde_json::Number` in the current scope
+    --> src/protocol_types/plutus/plutus_data.rs:1258:42
+     |
+1258 |     Ok(serde_json::Value::Number(Number::from_string_unchecked(bigint.to_str())))
+     |                                          ^^^^^^^^^^^^^^^^^^^^^ associated function or constant not found in `serde_json::Number`
+COMMITKIN_RESULTS {"passed": 0, "failures": ["Downstream build failed \u00b7 cardano_serialization_lib \u00b7 src/protocol_types/plutus/plutus_data.rs:1258:42: E0599 no associated function or constant named `from_string_unchecked` found for struct `serde_json::Number` in the current scope"]}
+
+Recorded failure with SHA-256
+Downstream build failed · cardano_serialization_lib · src/protocol_types/plutus/plutus_data.rs:1258:42: E0599 no associated function or constant named `from_string_unchecked` found for struct `serde_json::Number` in the current scope [488b0bca1a05a0962f379e00d7bf46e617f50eab274aa98575d95f5aa1bdaf37]

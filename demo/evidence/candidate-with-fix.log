@@ -1,0 +1,46 @@
+Separate local Docker control — one test passed
+serde_json → Cardano Serialization Lib
+Demo PR https://github.com/commitkin/demo-serde-json/pull/1
+Producer base 3eb2efbae9c9c1eaf0e2b4c4f00cff0cce01cd1d
+Producer head 66a9b93ac6c19f43d172cecd6f61e647b10077d7
+Tested merge 7a3579aaec91129cbf88a7b99da8e80ada785ad5
+Consumer commitkin/demo-cardano-serialization-lib at 33f6bb0c630a0f8de3ff6f5ed6390b6b89c11530
+Command in rust/  cargo test --lib plutus_datum_from_json_basic
+Default features including arbitrary-precision-json
+rust/Cargo.lock  serde_json 1.0.149 from crates.io
+Docker linux/amd64  rust:1.100.1-bookworm
+
+The producer crate was rebuilt offline from the tested merge.
+Its bytes match the hosted candidate artifact. The test ran with networking disabled.
+Only the consumer parsing change from Emurgo/cardano-serialization-lib
+cb57b1bfe11d79521522653cbfc26ed39a161872 was applied. Tests and lockfile stayed unchanged.
+Patch SHA-256 88d2430bfcea18172969e8a1d7096c5df4d68c55c6be909046234e7691867cd5
+
+Selected packaging and test output
+   Packaging serde_json v1.0.154 (/work)
+    Packaged 85 files, 722.6KiB (149.3KiB compressed)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+      Adding serde_json v1.0.154 (/tmp/commitkin-crate)
+    Removing serde_json v1.0.149
+COMMITKIN_PACKAGE {"artifact": "3cbb7e30803f2bd9da4f82c6530165a0fcd4890af330c6f9c44730c0a5de1b75", "installed": "3cbb7e30803f2bd9da4f82c6530165a0fcd4890af330c6f9c44730c0a5de1b75", "dependencies": "97e795ffa8a38198270c5ce5c3c0e515fb5b67a73bb8333b3b17a6c5653191ef", "selected_version": "1.0.154"}
+COMMITKIN_TEST_START
+COMMITKIN_RESULTS {"passed": 1, "failures": []}
+
+Applied diff
+diff --git a/rust/src/protocol_types/plutus/plutus_data.rs b/rust/src/protocol_types/plutus/plutus_data.rs
+index 6400e9a..4bf9a8c 100644
+--- a/rust/src/protocol_types/plutus/plutus_data.rs
++++ b/rust/src/protocol_types/plutus/plutus_data.rs
+@@ -1255,6 +1255,10 @@ fn bigint_to_serde_value(bigint: &BigInt) -> Result<serde_json::Value, JsError>
+ #[cfg(feature = "arbitrary-precision-json")]
+ fn bigint_to_serde_value(bigint: &BigInt) -> Result<serde_json::Value, JsError> {
+     use serde_json::Number;
+-    Ok(serde_json::Value::Number(Number::from_string_unchecked(bigint.to_str())))
++    let digits = bigint.to_str();
++    digits
++        .parse::<Number>()
++        .map(serde_json::Value::Number)
++        .map_err(|e| JsError::from_str(&format!("Integer {} is not a valid JSON number: {}", digits, e)))
+ }
+ 
